@@ -1,9 +1,13 @@
 {
+ "id": "./",
  "name": "O Envelope",
  "short_name": "O Envelope",
+ "description": "Indicados e vencedores da temporada de prêmios de cinema, com onde assistir e estreia no Brasil.",
+ "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "orientation": "portrait",
  "background_color": "#F4EBD6",
  "theme_color": "#5A2E12",
  "icons": [
