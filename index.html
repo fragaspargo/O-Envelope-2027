@@ -556,5 +556,31 @@ $("#q").oninput=e=>{q=e.target.value.trim();render()};
 render();
 }
 </script>
+<style>
+.pwa{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #3B211233;font-size:14px;line-height:1.35}
+.pwa b{font-family:Caveat,cursive;font-size:20px;color:var(--brown);font-weight:700}
+.pwa .go{border:0;border-radius:999px;padding:6px 12px;background:var(--brown);color:var(--bg);font-weight:700;white-space:nowrap}
+.pwa .x{border:0;background:none;font-size:20px;line-height:1;padding:4px;color:var(--mut);margin-left:auto}
+.pwa svg{vertical-align:-3px}
+</style>
+<div class="pwa" id="pwa" role="status" hidden></div>
+<script>
+(()=>{
+ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+ const box=document.getElementById("pwa"),
+  solo=matchMedia("(display-mode: standalone)").matches||navigator.standalone,
+  get=k=>{try{return localStorage.getItem(k)}catch(e){}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const show=(html,key)=>{box.innerHTML=html+'<button class="x" aria-label="Fechar">×</button>';box.hidden=false;
+  box.querySelector(".x").onclick=()=>{box.hidden=true;if(key)put(key,"1")}};
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const share='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+ if(!solo&&ios&&!get("pwa:dica"))setTimeout(()=>show('<span><b>Leva pro iPhone:</b> toque em '+share+' Compartilhar e depois em <strong>Adicionar à Tela de Início</strong>.</span>',"pwa:dica"),2500);
+ let ev;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(get("pwa:dica"))return;
+  show('<span><b>Instala o app</b> e abre direto da tela inicial.</span><button class="go">Instalar</button>',"pwa:dica");
+  box.querySelector(".go").onclick=async()=>{box.hidden=true;ev.prompt();await ev.userChoice;put("pwa:dica","1")}});
+ const net=()=>{if(!navigator.onLine)show('<span><b>Sem internet.</b> Você está vendo a última versão salva.</span>');else if(box.textContent.includes("Sem internet"))box.hidden=true};
+ addEventListener("offline",net);addEventListener("online",net);if(!navigator.onLine)net();
+})();
+</script>
 </body>
 </html>
