@@ -226,6 +226,53 @@ li.lost .nom{opacity:.6}
 .small label,.small button{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center;padding:0 8px;cursor:pointer}
 @media(max-width:380px){.hero{grid-template-columns:104px minmax(0,1fr)}}
 </style>
+
+<style>
+/* ===== versão para computador ===== */
+@media(min-width:1100px){
+:root{--sb:296px}
+body{padding:0 0 0 var(--sb)}
+.top{position:fixed;left:0;top:0;bottom:0;width:var(--sb);overflow-y:auto;scrollbar-width:thin;padding:22px 0 24px;border-right:1px solid var(--line);background:var(--bg);z-index:12}
+.top .wrap{padding:0 20px}
+.stamp{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+.stamp h1{font-size:35px;white-space:nowrap}
+.stamp p{font-size:13px}
+.cd{text-align:left;display:flex;align-items:flex-end;gap:8px}
+.cd b{font-size:58px}
+.cd small{margin:0 0 4px;max-width:none}
+.top .nav{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;padding:16px 0 4px}
+.top .nav .in{grid-template-columns:1fr;max-width:none;gap:2px}
+.top .nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:15px;cursor:pointer}
+.top .nav button[aria-pressed=true]{background:light-dark(#E9DCC0,#2b2016);color:var(--brown)}
+.top .nav button:hover{color:var(--ink);background:light-dark(#EFE4CC,#241a12)}
+.tix{flex-direction:column;overflow:visible;scroll-snap-type:none;margin:0;padding:6px 0 0;gap:8px;border-top:1px dashed var(--line)}
+.tix::before{content:"próximas datas";font:700 19px/1 Caveat,cursive;color:var(--blue);padding:12px 0 2px}
+.tk{width:auto;min-height:0;display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:10px;padding:8px 12px;cursor:pointer}
+.tk .d{grid-row:span 2;align-self:center;font-size:22px}
+.tk .e{margin:0}
+.tk:nth-child(n+9){display:none}
+.tk:hover{border-color:var(--car)}
+main .wrap,.filters .wrap,footer .wrap{max-width:1320px;padding:0 36px}
+.filters{padding-top:14px}
+.srch input{max-width:560px}
+.row{margin:0;padding:2px 0;flex-wrap:wrap;overflow:visible}
+.chip{cursor:pointer;min-height:38px}
+.chip:hover{border-color:var(--brown)}
+main{padding:22px 0 40px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:40px 28px}
+.film:hover .pola{transform:rotate(0) translateY(-4px);box-shadow:0 1px 1px #5A2E1222,0 18px 26px -12px #3B2112aa}
+.ph .pt{font-size:24px}
+.sheet{justify-content:flex-end;align-items:stretch;background:#1b0e0677}
+.panel{width:min(620px,48vw);max-height:none;height:100dvh;border-radius:0;padding:20px 32px 40px;animation:side .26s cubic-bezier(.2,.8,.2,1)}
+.grab{display:none}
+.cats{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start;gap:14px}
+.rl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:28px}
+.rl2 .ap:hover b{text-decoration:underline}
+.agenda button:hover .e{text-decoration:underline}
+footer{padding-bottom:28px}
+}
+@keyframes side{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+</style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="panel" id="panel"></div></div>
 
 <style>
@@ -585,6 +632,12 @@ function open(id){const f=film(id),m=f.m,ns=NOMS[id],tw=ns.filter(n=>n.off).leng
 function close(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
 $("#sheet").onclick=e=>{if(e.target.id==="sheet")close()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+/* computador: menu vai pra barra lateral; "/" abre a busca */
+{const mq=matchMedia("(min-width:1100px)"),nav=document.querySelector(".nav"),home=nav.parentNode,nx=nav.nextSibling,cal=document.getElementById("cal");
+ const place=()=>{if(mq.matches)cal.parentNode.insertBefore(nav,cal);else home.insertBefore(nav,nx)};
+ place();mq.addEventListener("change",place);
+ document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!$("#sheet").classList.contains("on")){e.preventDefault();$("#q").focus()}});}
+
 
 document.body.addEventListener("click",e=>{
  if(e.target.id==="clr"){aw="all";wf="all";q="";$("#q").value="";render();return}
