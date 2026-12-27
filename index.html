@@ -105,7 +105,8 @@ main{padding:14px 0 28px}
 .ph.img .pt,.ph.img .orb{display:none}
 .cap{display:flex;justify-content:space-between;align-items:center;gap:6px;height:30px;padding:0 2px}
 .cty{font:700 16px/1 Caveat,cursive;color:#2B3A8C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.date{font:400 16px/1 VT323,monospace;color:#D4561F;letter-spacing:.04em;white-space:nowrap}
+.date{font:400 16px/1 VT323,monospace;color:#D4561F;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right}
+.cty{flex:none;max-width:48%}
 .seal{position:absolute;top:-8px;right:-6px;z-index:3;background:var(--car);color:#3B2112;font:900 15px/1 Fraunces,serif;min-width:34px;height:34px;padding:0 4px;border-radius:99px;display:grid;place-items:center;box-shadow:0 2px 0 #5A2E12;transform:rotate(8deg)}
 .vi{position:absolute;top:12px;left:-4px;z-index:3;background:var(--hi);color:#3B2112;font:700 16px/1 Caveat,cursive;padding:3px 9px 4px;transform:rotate(-6deg);box-shadow:0 1px 2px #0003}
 .fname{display:block;font-weight:700;line-height:1.22;margin-top:10px;font-size:15px}
@@ -525,6 +526,8 @@ const ST={casa:"Dá pra ver em casa",cinema:"Nos cinemas",passou:"Já saiu dos c
 const STs={casa:"Em casa",cinema:"Nos cinemas",passou:"Já estreou",aguarde:"Em breve"};
 const brDate=f=>f.iso?(dd(f.iso)>0?"Estreia ":"Estreou ")+fd(f.iso)+(f.iso.slice(0,4)!=="2026"?" "+f.iso.slice(0,4):""):(f.st==="casa"?"Não passou nos cinemas do Brasil":"Estreia no Brasil a confirmar");
 const stamp=f=>{if(!f.iso)return"";const[y,m,d]=f.iso.split("-");return`'${y.slice(2)} ${+m} ${+d}`};
+const shortN=n=>{const p=n.trim().split(/\s+/);return n.length<=16||p.length<2?n:p[0][0]+". "+p.slice(1).join(" ")};
+const dirOf=f=>{const d=f.m.d||[];if(!d.length)return"";if(d.length===1)return shortN(d[0]);const p=d[0].split(/\s+/);return(p.length>1?p[0][0]+". "+p.slice(1).join(" "):d[0])+" +"+(d.length-1)};
 const cty=f=>{const o=f.m.o||[];return o.length?o[0]+(o.length>1?" +"+(o.length-1):""):""};
 
 const TAP=matchMedia("(hover:hover)").matches?"Clique":"Toque";
@@ -544,7 +547,7 @@ function photo(id){const f=film(id),h=hash(id),hue=(h%60)+(h%2?10:190),v=h%3,own
   :`<span class="orb" style="width:50%;aspect-ratio:1;right:-10%;top:12%;background:hsl(${(hue+160)%360} 45% 62%);mix-blend-mode:soft-light"></span>`;
  return `<div class="ph${img?" img":""}" style="${bg}">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:""}${orb}<span class="pt">${esc(f.t)}</span></div>`}
 function pola(id,mini){const f=film(id),h=hash(id),r=((h%5)-2)*.8;
- return `<div class="pola" style="--r:${r}deg">${photo(id)}<div class="cap"><span class="cty">${mini?"":esc(cty(f))}</span><span class="date">${stamp(f)}</span></div>${mini?"":`${cnt(id)?`<span class="seal" aria-hidden="true">${cnt(id)}</span>`:""}${seen[id]?'<span class="vi">já vi</span>':""}`}</div>`}
+ return `<div class="pola" style="--r:${r}deg">${photo(id)}<div class="cap"><span class="cty">${mini?"":esc(cty(f))}</span><span class="date" title="${esc((f.m.d||[]).join(", "))}">${esc(dirOf(f))}</span></div>${mini?"":`${cnt(id)?`<span class="seal" aria-hidden="true">${cnt(id)}</span>`:""}${seen[id]?'<span class="vi">já vi</span>':""}`}</div>`}
 
 /* filtros */
 const WB=[["all","Todos"],["casa","Em casa"],["cinema","Nos cinemas"],["passou","Já estreou"],["aguarde","Em breve"]];
