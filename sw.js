@@ -1,7 +1,8 @@
 /* O Envelope — service worker
    Troque VERSAO sempre que mudar este arquivo ou os ícones. */
-const VERSAO = "envelope-v1";
+const VERSAO = "envelope-v2";
 const FONTES = "envelope-fontes";
+const CAPAS = "envelope-capas";
 const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -11,7 +12,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FONTES).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FONTES && k !== CAPAS).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -44,6 +45,19 @@ self.addEventListener("fetch", e => {
       const salva = await cache.match(req);
       const rede = fetch(req).then(r => { if (r.ok || r.type === "opaque") cache.put(req, r.clone()); return r; }).catch(() => salva);
       return salva || rede;
+    })());
+    return;
+  }
+
+  // Capas dos filmes: guarda na primeira vez e depois abre direto do aparelho.
+  if (url.origin === location.origin && url.pathname.includes("/posters/")) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CAPAS);
+      const salva = await cache.match(req);
+      if (salva) return salva;
+      const r = await fetch(req);
+      if (r.ok) e.waitUntil(cache.put(req, r.clone()));
+      return r;
     })());
     return;
   }
